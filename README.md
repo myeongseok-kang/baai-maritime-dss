@@ -1,30 +1,34 @@
-# BAAI Maritime DSS — 해상운항 의사결정지원시스템
+# Maritime Routing Decision Support System (BAAI Maritime DSS)
 
-현재 공개 기본 모델은 **v0.3.0-draft.1 육각·연속 운항 확장판**입니다. 앞으로의 실험·개발은 이 모델을 출발점으로 합니다. 기존 사각 baseline v0.2.0-draft.1의 코드·설정·태그는 보존합니다.
+A Python-based decision support system for maritime voyage planning and risk-aware routing under uncertain weather conditions. The project combines simulation, mathematical optimization, rolling-horizon replanning, and dynamic programming to examine navigation decisions and their cost implications.
 
-## 처음 사용하는 분께
+The current public baseline is **v0.3.0-draft.1**, the hexagonal-network and continuous-voyage extension. Ongoing experiments and development build on this version. The original rectangular-grid baseline, v0.2.0-draft.1, is preserved with its code, configuration, and version tags.
 
-**공개 저장소이므로 로컬 다운로드·설치·실험에 GitHub 계정·로그인·초대가 필요 없습니다.** Git과 Python은 설치되어 있어야 합니다.
+## Getting started
 
-AI와 설치하려면 [공통 안내문](docs/AI_ONBOARDING.md)을 다운로드해 [설치 요청문](docs/INSTALL_PROMPT.md)과 함께 전달하세요. 최신 main에서 현재 기본 모델을 찾도록 되어 있어 이후 버전에도 같은 안내를 사용할 수 있습니다.
+This is a public repository. No GitHub account, sign-in, or invitation is needed to download, install, or run experiments locally. Git and Python must be installed.
 
-공개 HTTPS 주소로 받습니다.
+For AI-assisted setup, download the [AI onboarding guide](docs/AI_ONBOARDING.md) and provide it together with the [installation prompt](docs/INSTALL_PROMPT.md). These documents identify the current baseline on the latest main branch and are intended to remain useful across releases.
 
-```text
-git clone https://github.com/Kang-et-al/baai-maritime-dss.git
+Clone using the public HTTPS URL:
+
+```bash
+git clone https://github.com/myeongseok-kang/baai-maritime-dss.git
 cd baai-maritime-dss
 ```
 
-| 내용 | 안내 |
-|---|---|
-| 설치·실행·결과 확인 | [확장판 README](extensions/hex_v03/README.md) |
-| 수학적 모델 | [상태·의사결정·동역학·목적함수](extensions/hex_v03/docs/CURRENT_MATHEMATICAL_STRUCTURE_KO.md) |
-| 알고리즘·정확성 | [전체/선택적 DP와 기본 계산 정책](extensions/hex_v03/docs/VERSION_SPEC.md) |
-| 기존 버전과의 차이 | [변경 비교표](extensions/hex_v03/docs/BASELINE_DIFF.md) |
-| 실험·AI 운영 | [사용자 실행 안내](extensions/hex_v03/docs/TEAM_HEX_GUIDE.md) |
-| 버전 관리 | [브랜치·PR·태그·Release 절차](docs/VERSIONING.md) · [버전 목록](docs/VERSIONS.md) |
+## Documentation
 
-## 빠른 시작 (Windows)
+| Topic | Guide |
+|---|---|
+| Installation, execution, and results | [Extension README](extensions/hex_v03/README.md) |
+| Mathematical model | [States, decisions, dynamics, and objective](extensions/hex_v03/docs/CURRENT_MATHEMATICAL_STRUCTURE_KO.md) |
+| Algorithms and correctness | [Full/selective DP and default computational policy](extensions/hex_v03/docs/VERSION_SPEC.md) |
+| Differences from the earlier version | [Baseline comparison](extensions/hex_v03/docs/BASELINE_DIFF.md) |
+| Experiments and AI-assisted workflow | [User guide](extensions/hex_v03/docs/TEAM_HEX_GUIDE.md) |
+| Version control | [Branch, PR, tag, and release workflow](docs/VERSIONING.md) · [Version history](docs/VERSIONS.md) |
+
+## Quick start (Windows)
 
 ```powershell
 cd extensions/hex_v03
@@ -36,18 +40,18 @@ py -3.12 -m venv .venv
 .venv/Scripts/python.exe -m experimental_dp.experiment typhoon --steps 1 --output outputs/my_first
 ```
 
-macOS/Linux에서는 python3.12와 .venv/bin/python을 사용합니다. 결과 dashboard.html을 열면 됩니다. 최초 구축/컴파일은 시간이 걸릴 수 있습니다. 전체 항해는 --complete를 명시했을 때만 실행합니다.
+On macOS/Linux, use `python3.12` and `.venv/bin/python`. Open the resulting `dashboard.html` to inspect results. Initial setup and compilation may take time. A complete voyage is run only when `--complete` is explicitly specified.
 
-기본 계산: 고유 기상장이1개면 전체DP 내부 최대8스레드, 여러 개면 선택적DP 시나리오 간 최대9스레드. λ=0/α=.8, 3시간 롤링, 기상 API·MILP 솔버 없이 실행합니다. 계산 시간제한은 강제하지 않습니다.
+The default computational policy uses full DP with up to eight internal threads when there is one unique weather field, and selective DP with up to nine scenario-level threads when there are multiple unique fields. The default settings are λ=0 and α=0.8, with a three-hour rolling horizon. No weather API or MILP solver is required, and no computational time limit is enforced.
 
-## 이전 사각 baseline 재현
+## Reproducing the original rectangular-grid baseline
 
-[기존 모델 문서](docs/BASELINE.md)와 [원본 고정 버전](https://github.com/Kang-et-al/baai-maritime-dss/tree/v0.2.0-draft.1)을 사용합니다. 루트 maritime_sim 및 configs/baseline.json은 그대로 남습니다. 루트 bootstrap은 이전 사각 환경용이며 현재 확장판은 위 별도 환경을 사용하세요.
+Use the [baseline documentation](docs/BASELINE.md) and the [original pinned version](https://github.com/myeongseok-kang/baai-maritime-dss/tree/v0.2.0-draft.1). Root-level `maritime_sim` and `configs/baseline.json` remain available. The root bootstrap is for the original rectangular-grid environment; use the separate environment above for the current extension.
 
-과거 완주 결과는 당시 실행 소스의 기록입니다. 이번 통합 커밋에서 전체 항해를 다시 실행한 결과로 표시하지 않습니다. 교육용 DSS이며 연속 전역 최적성이나 실선 안전성 인증을 의미하지 않습니다.
+Previously completed voyage results are records of the code used at the time. They are not presented as full-voyage reruns of the integrated version. This is an educational decision support system; it does not certify vessel safety or continuous-space global optimality.
 
-## 기여와 이용 조건
+## Contributions and usage
 
-로컬 사용은 계정 없이 가능하며, GitHub에 Issue·Fork·PR을 제출할 때만 계정이 필요합니다. [기여 안내](CONTRIBUTING.md)를 참고하세요. 공개 사용자가 원본 main에 직접 수정할 수 있는 것은 아닙니다.
+Local use does not require a GitHub account; an account is required to submit issues, forks, or pull requests on GitHub. See the [contribution guide](CONTRIBUTING.md). Public access does not grant direct write access to the original main branch.
 
-자체 소스의 오픈소스 라이선스는 현재 선택 중입니다. 공개 열람과 재사용·배포 허락은 구분하며, LICENSE 확정 전 포괄적인 재사용 허락을 가정하지 마세요. [외부 자산 고지](THIRD_PARTY_NOTICES.md)도 확인하세요. 과거 태그는 당시 배포된 상태로 보존됩니다.
+The open-source license for the project's own source code is still under selection. Public visibility is distinct from permission to reuse or redistribute the source; do not assume unrestricted reuse before a LICENSE is finalized. See also [third-party notices](THIRD_PARTY_NOTICES.md). Historical tags retain their original release state.
