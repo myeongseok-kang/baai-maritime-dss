@@ -1,6 +1,6 @@
 # BAAI Maritime DSS — 공개 저장소용 AI 설치 안내
 
-저장소: https://github.com/Kang-et-al/baai-maritime-dss
+저장소: https://github.com/myeongseok-kang/baai-maritime-dss
 
 이 파일을 로컬 파일·터미널을 사용할 수 있는 AI에게 첨부한다. **다운로드·로컬 설치·검증·실험에는 GitHub 계정, 로그인, 저장소 초대가 필요 없다.** 로컬의 Git 프로그램과 Python 설치는 필요하다. AI 도구 자체의 계정이나 이용 조건은 별개다.
 
@@ -24,7 +24,7 @@ GitHub 아이디·팀 식별자·초대 수락 여부·이메일은 설치 필�
 2. 새 설치는 아래 공개 HTTPS 주소로 Clone한다. 사용자 인증을 먼저 설정하거나 GitHub 계정을 만들게 하지 않는다.
 
 ```text
-git clone https://github.com/Kang-et-al/baai-maritime-dss.git
+git clone https://github.com/myeongseok-kang/baai-maritime-dss.git
 ```
 
 3. 원격의 최신 main을 확인하고 설치 기준 커밋 SHA를 기록한다. 과거 Release·태그나 이미 받아둔 로컬 main이 최신이라고 가정하지 않는다.
