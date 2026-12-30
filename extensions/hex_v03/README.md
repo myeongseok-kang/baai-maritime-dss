@@ -1,25 +1,25 @@
-# BAAI Maritime DSS — 육각·연속 운항 확장판
+# BAAI Maritime DSS — Hexagonal Network and Continuous-Voyage Extension
 
-**공개 기본 확장판: v0.3.0-draft.1 / Python 패키지 0.3.0.dev1.** 기존 공유 기준 `v0.2.0-draft.1`과 별도로 보존하는 확장 모델이다.
+**Current public baseline: v0.3.0-draft.1 / Python package 0.3.0.dev1.** This extension is maintained separately from the original shared baseline, `v0.2.0-draft.1`.
 
-육각 해상망, 연속적인 실제 위치·속도·방향, 추진 명령과 파고 저항, 가감속·선회, 임의 상태 재계획을 결합한다. 현재 관측에서 9개 태풍 예측을 생성하고, 국소 후보의 초기비용과 시나리오별 장기 DP 비용을 합친 mean–CVaR로 선택한다. 기본 λ=0, α=0.8이며 기상 API·AI API·CPLEX는 필요 없다.
+The model combines a hexagonal maritime network, continuous vessel position, speed and heading, propulsion commands and wave resistance, acceleration and turning, and replanning from arbitrary vessel states. Nine typhoon forecasts are generated from the current observation. Local decisions are selected using a mean–CVaR objective that combines initial candidate costs with long-term scenario-specific dynamic programming costs. The defaults are λ=0 and α=0.8; no weather API, AI API, or CPLEX is required.
 
-## 확정 문서
+## Documentation
 
-| 목적 | 문서 |
+| Purpose | Document |
 |---|---|
-| 전체 수학적 모델: 상태·후보·동역학·목적함수·시나리오 | [수학적 구조](docs/CURRENT_MATHEMATICAL_STRUCTURE_KO.md) |
-| 알고리즘 수식·하한 증명·최적성 범위·문제별 기본값 | [확정 알고리즘 명세](docs/VERSION_SPEC.md) |
-| 기존 사각 baseline과의 차이, 중간 육각 엔진과의 구분 | [변경 비교표](docs/BASELINE_DIFF.md) |
-| 설치·실험·결과·재개·AI 인계 | [사용자 실행 안내](docs/TEAM_HEX_GUIDE.md) |
-| 보존한 실험 실측과 현재 검증 범위 | [검증 기록](docs/RELEASE_VALIDATION.md) |
-| GitHub에 합치는 경로·검토·PR 초안·배포 주의 | [업로드 준비](docs/UPLOAD_PREPARATION.md) |
+| Mathematical model: states, candidates, dynamics, objective, and scenarios | [Mathematical structure](docs/CURRENT_MATHEMATICAL_STRUCTURE_KO.md) |
+| Algorithm equations, lower-bound proof, optimality scope, and defaults by problem type | [Algorithm specification](docs/VERSION_SPEC.md) |
+| Differences from the rectangular-grid baseline and intermediate hexagonal engine | [Baseline comparison](docs/BASELINE_DIFF.md) |
+| Installation, experiments, results, resuming, and AI-assisted handoff | [User guide](docs/TEAM_HEX_GUIDE.md) |
+| Preserved experimental measurements and current validation scope | [Validation record](docs/RELEASE_VALIDATION.md) |
+| GitHub integration, review, PR draft, and deployment notes | [Upload preparation](docs/UPLOAD_PREPARATION.md) |
 
-공개 저장소의 로컬 설치·실험에는 GitHub 계정·로그인·초대가 필요 없습니다. 공통 [AI 설치 안내](../../docs/AI_ONBOARDING.md)와 [기여 안내](../../CONTRIBUTING.md)를 참고하세요.
+No GitHub account, sign-in, or invitation is required for local installation and experiments in this public repository. See the shared [AI onboarding guide](../../docs/AI_ONBOARDING.md) and [contribution guide](../../CONTRIBUTING.md).
 
-## 설치 및 검증
+## Installation and validation
 
-Python **3.12.x**, `requirements.txt`의 정확한 라이브러리 버전을 기준으로 한다. 저장소/확장 모듈 폴더 최상위에서 실행한다. 데이터와 설정도 함께 사용하는 checkout 방식이며 wheel 단독 설치는 배포 형식으로 지원하지 않는다.
+Use Python **3.12.x** and the exact library versions in `requirements.txt`. Run the commands from the root of the extension module. The project requires a checkout with its accompanying data and configuration; a standalone wheel is not supported as a distribution format.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -29,34 +29,34 @@ py -3.12 -m venv .venv
 .venv/Scripts/python.exe -m unittest experimental_dp.test_kernel experimental_dp.test_threaded experimental_dp.test_policy.PolicyTests -v
 ```
 
-macOS/Linux에서는 `.venv/bin/python`을 사용한다. 검증은 작은 문제를 사용하며 전체 항해를 자동 실행하지 않는다.
+On macOS/Linux, use `.venv/bin/python`. Validation uses small problem instances; it does not automatically run an entire voyage.
 
-## 기본 실행: 문제 유형별 알고리즘 자동 선택
+## Default execution: automatic algorithm selection by problem type
 
 ```powershell
-# 새 폴더에 한 번 결정하고 실제 환경에서 최대 3시간 실행
+# Make one decision in a new output folder and execute up to three hours in the realized environment
 .venv/Scripts/python.exe -m experimental_dp.experiment typhoon --steps 1 --output outputs/my_typhoon
-# 같은 코드·설정·데이터·정책일 때 다음 1회
+# Resume the next decision using the same code, configuration, data, and policy
 .venv/Scripts/python.exe -m experimental_dp.experiment typhoon --resume --steps 1 --output outputs/my_typhoon
-# 전체 항해 (사용자가 요청했을 때만)
+# Complete voyage (explicitly requested only)
 .venv/Scripts/python.exe -m experimental_dp.experiment calm --complete --output outputs/my_calm_voyage
-# 임의 시각·좌표·속도·방향의 스냅샷에서 재계획
+# Replan from a snapshot with arbitrary time, position, speed, and heading
 .venv/Scripts/python.exe -m experimental_dp.experiment typhoon --state state.json --output outputs/emergency_001
 ```
 
-각 결정 시 **실제 생성된 예측**을 검사한다. 고유 기상장이 1개면 **기존 전체 DP + 상태 내부 최대 8스레드**, 2개 이상이면 **새 선택적 DP + 시나리오 간 최대 9스레드**를 사용한다. 선택적 DP 내부 병렬화는 하지 않는다. 무태풍의 동일한 9개 예측은 한 번 계산하고 확률질량은 그대로 유지한다. 태풍 실험도 해당 시점의 예측이 전부 같으면 전체 DP를 사용한다.
+At each decision point, the forecasts actually generated are examined. One unique weather field uses **the original full DP with up to eight internal state-level threads**; multiple unique fields use **the new selective DP with up to nine scenario-level threads**. Selective DP is not internally parallelized. In calm conditions, nine identical forecasts are evaluated once while preserving their probability mass. A typhoon experiment also uses full DP whenever all forecasts at that decision point are identical.
 
-현재 기본 실행기는 계산 시간제한을 강제하지 않는다. 물리 전이의 12시간 제한, 계획기간 168시간, 시뮬레이션 336시간 상한은 유지된다. 오래 걸리면 완료된 시나리오부터 재개할 수 있다. 첫 실행의 컴파일·격자/전이표 구축은 재사용 실행보다 오래 걸릴 수 있다.
+The current default runner does not enforce a computational time limit. The 12-hour physical transition limit, 168-hour planning horizon, and 336-hour simulation cap remain in place. A long-running calculation can resume from completed scenarios. The initial compilation and grid/transition-table construction may take longer than subsequent runs.
 
-결과 `dashboard.html`은 시점 슬라이더·재생, 실제 항적의 속도 색상, 미래 시나리오 경로, 실제/예상 태풍 영향 경계와 후보별 비용을 제공한다. `steps/`에는 결정·실제 실행, `work/`에는 시나리오 계측, `sessions/`에는 실행 커밋·환경·해시가 기록된다.
+The resulting `dashboard.html` provides a time slider and playback, speed-colored realized trajectories, future scenario paths, actual and forecast typhoon-impact boundaries, and candidate-specific costs. The `steps/` folder stores decisions and their realized execution; `work/` stores scenario instrumentation; `sessions/` records execution commits, environments, and hashes.
 
-## 보존되는 과거 실행 경로
+## Preserved historical execution paths
 
-- `python -m hex_dss`: **이전 파고 속도상한 육각 엔진**. 현재 기본이 아니다.
-- `python -m hex_dss.propulsion`: 추진 모형의 **기존 전체 DP 명시 실행기**. 기존 CLI 규칙·시간제한을 유지한다.
-- `python -m experimental_dp.voyage`: **선택적 DP만** 사용한 과거 완주 실행기. 그때의 실험 재현용이다.
-- `python -m experimental_dp.experiment`: **이번 확정 기본 실행기**. 문제 유형별 자동 선택, 기본 한 스텝, 명시적 재개.
+- `python -m hex_dss`: the earlier wave-height-based speed-cap hexagonal engine; no longer the default.
+- `python -m hex_dss.propulsion`: the original explicit full-DP runner for the propulsion model, with its existing CLI rules and time limits.
+- `python -m experimental_dp.voyage`: the historical complete-voyage runner using selective DP only, for reproducing those experiments.
+- `python -m experimental_dp.experiment`: the current default runner with automatic problem-type selection, a single decision by default, and explicit resumption.
 
-이전 결과를 새 실행기의 성능 측정으로 바꾸어 표시하지 않는다. [완주 결과](docs/SELECTIVE_VOYAGE_RESULTS.md)와 [거동 해석](docs/VOYAGE_DECISION_AUDIT.md)은 과거 실행 소스와 함께 읽는다. 원래 사각 baseline은 기존 공유 저장소/태그에 보존한다.
+Earlier results are not reclassified as performance measurements of the new runner. Read the [complete-voyage results](docs/SELECTIVE_VOYAGE_RESULTS.md) and [decision audit](docs/VOYAGE_DECISION_AUDIT.md) alongside their historical execution sources. The original rectangular-grid baseline is preserved in the shared repository and tags.
 
-**모형 범위:** 교육용 합성 기상과 유한 후보·보간 DP의 DSS다. 실선 안전성, 연속 공간 전역 최적성, 실시간 선박 제어를 보장하지 않는다. AI를 통한 비정형 기상자료 해석은 향후 모듈이며 현재 시나리오는 수식으로 생성한다.
+**Model scope:** this is an educational DSS using synthetic weather and finite candidate sets with interpolated dynamic programming. It does not guarantee actual vessel safety, continuous-space global optimality, or real-time vessel control. AI-based interpretation of unstructured weather data is a future module; current forecast scenarios are generated mathematically.
