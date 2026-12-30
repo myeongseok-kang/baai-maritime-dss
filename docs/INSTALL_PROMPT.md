@@ -4,7 +4,7 @@
 
 첨부한 안내문에 따라 공개 저장소의 BAAI 해상운항 DSS를 내 PC에 구성해줘.
 
-- 설치 기준: https://github.com/Kang-et-al/baai-maritime-dss 의 최신 main
+- 설치 기준: https://github.com/myeongseok-kang/baai-maritime-dss 의 최신 main
 - 운영체제: [Windows / macOS / Linux / 직접 확인]
 - 새 작업 폴더: [원하는 경로]
 - 로컬 실험 이름: [원하는 이름 / 자동 지정]
